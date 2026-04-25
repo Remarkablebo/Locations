@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Sábado 25 — Buenos Aires</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e10;
+    --card: #18181c;
+    --border: #2a2a30;
+    --accent: #c8f135;
+    --accent2: #7b61ff;
+    --text: #f0f0f0;
+    --muted: #888;
+    --done: #2a2a2a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 30px;
+  }
+
+  header {
+    background: linear-gradient(135deg, #1a1a1f 0%, #111114 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 18px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-tag {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .header-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 1px;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .header-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .progress-bar {
+    margin-top: 14px;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.5s ease;
+  }
+
+  .progress-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .stops-container {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .stop-wrapper {
+    display: flex;
+    gap: 0;
+    position: relative;
+  }
+
+  .stop-line-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 36px;
+    flex-shrink: 0;
+  }
+
+  .stop-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    color: var(--accent);
+    flex-shrink: 0;
+    z-index: 2;
+    transition: all 0.3s;
+  }
+
+  .stop-dot.done {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+  }
+
+  .stop-dot.event {
+    border-color: var(--accent2);
+    color: var(--accent2);
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+
+  .stop-connector {
+    width: 2px;
+    flex: 1;
+    min-height: 12px;
+    background: var(--border);
+    margin: 2px 0;
+  }
+
+  .stop-connector.done {
+    background: var(--accent);
+  }
+
+  .stop-card {
+    flex: 1;
+    margin-left: 12px;
+    margin-bottom: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .stop-card.done {
+    opacity: 0.5;
+  }
+
+  .stop-card.event-card {
+    border-color: var(--accent2);
+    background: linear-gradient(135deg, #1a1828 0%, #18181c 100%);
+  }
+
+  .stop-card-inner {
+    padding: 14px 14px 12px;
+  }
+
+  .stop-time {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-bottom: 3px;
+  }
+
+  .stop-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 0.5px;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .stop-card.event-card .stop-name {
+    color: #a89dff;
+    font-size: 22px;
+  }
+
+  .stop-note {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+
+  .stop-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .btn-map {
+    background: var(--accent);
+    color: #000;
+  }
+
+  .btn-map:active { opacity: 0.8; transform: scale(0.97); }
+
+  .btn-waze {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+  }
+
+  .btn-done {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    margin-left: auto;
+  }
+
+  .btn-done.active {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .transport-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #1e1e24;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 10px;
+    font-size: 11px;
+    color: var(--muted);
+    margin: -4px 0 10px 0;
+    margin-left: 48px;
+  }
+
+  .transport-badge span { color: var(--text); font-weight: 500; }
+
+  .warning-box {
+    background: #1f1a0e;
+    border: 1px solid #6b4c0c;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #e0a030;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+
+  .price-tag {
+    display: inline-block;
+    background: #1a2a0e;
+    color: #8fcf40;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .event-badge {
+    display: inline-block;
+    background: var(--accent2);
+    color: #fff;
+    border-radius: 6px;
+    padding: 2px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .nightlife-section {
+    margin: 4px 16px 0;
+    background: #0f0e18;
+    border: 1px solid #2a2440;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .nightlife-header {
+    padding: 14px 14px 0;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: #a89dff;
+    letter-spacing: 0.5px;
+  }
+
+  .nightlife-sub {
+    padding: 4px 14px 12px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .club-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-top: 1px solid #1e1c2e;
+    gap: 10px;
+  }
+
+  .club-info { flex: 1; }
+
+  .club-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .club-meta {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  .club-price {
+    font-size: 11px;
+    color: #8fcf40;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .club-map-btn {
+    background: #1e1c2e;
+    border: 1px solid #2a2440;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 11px;
+    color: #a89dff;
+    text-decoration: none;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">BUENOS AIRES · 25 ABR</div>
+  <div class="header-title">Sábado — Plan de hoy</div>
+  <div class="header-sub">Tocá ✓ para marcar cada parada como hecha</div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-label" id="progressLabel">0 de 5 paradas completadas</div>
+</header>
+
+<div class="stops-container">
+
+  <!-- STOP 1 -->
+  <div class="stop-wrapper">
+    <div class="stop-line-col">
+      <div class="stop-dot" id="dot-1">1</div>
+      <div class="stop-connector" id="line-1"></div>
+    </div>
+    <div class="stop-card" id="card-1">
+      <div class="stop-card-inner">
+        <div class="stop-time">12:20 hs · ~15 min</div>
+        <div class="stop-name">Plaza de Mayo + Casa Rosada</div>
+        <div class="price-tag">Gratis</div>
+        <div class="stop-note">El corazón histórico de BA. Foto con la Casa Rosada, recorran la plaza. Hay ceremonias de guardia que valen la pena ver.</div>
+        <div class="stop-actions">
+          <a class="btn btn-map" href="https://maps.google.com/?cid=14732255483472142667" target="_blank">🗺 Google Maps</a>
+          <a class="btn btn-waze" href="https://waze.com/ul?ll=-34.6083667,-58.3722832&navigate=yes" target="_blank">Waze</a>
+          <button class="btn btn-done" onclick="markDone(1)">✓ Hecho</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="transport-badge">🚶 10 min caminando hacia Diagonal Sur</div>
+
+  <!-- STOP 2 -->
+  <div class="stop-wrapper">
+    <div class="stop-line-col">
+      <div class="stop-dot" id="dot-2">2</div>
+      <div class="stop-connector" id="line-2"></div>
+    </div>
+    <div class="stop-card" id="card-2">
+      <div class="stop-card-inner">
+        <div class="stop-time">12:35 hs · ~10 min</div>
+        <div class="stop-name">Foto Soda Stereo</div>
+        <div class="price-tag">Gratis</div>
+        <div class="stop-note">Av. Hipólito Yrigoyen 1004, esquina Diagonal Sur. La foto icónica del álbum Doble Vida. Rating 4.9 ⭐ — los fans lo buscan igual que vos.</div>
+        <div class="stop-actions">
+          <a class="btn btn-map" href="https://maps.google.com/?cid=11065697848121777277" target="_blank">🗺 Google Maps</a>
+          <a class="btn btn-waze" href="https://waze.com/ul?ll=-34.6091468,-58.3737594&navigate=yes" target="_blank">Waze</a>
+          <button class="btn btn-done" onclick="markDone(2)">✓ Hecho</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="transport-badge">🚶 8 min caminando al Obelisco</div>
+
+  <!-- STOP 3 -->
+  <div class="stop-wrapper">
+    <div class="stop-line-col">
+      <div class="stop-dot" id="dot-3">3</div>
+      <div class="stop-connector" id="line-3"></div>
+    </div>
+    <div class="stop-card" id="card-3">
+      <div class="stop-card-inner">
+        <div class="stop-time">12:50 hs · ~10 min</div>
+        <div class="stop-name">El Obelisco</div>
+        <div class="price-tag">Gratis</div>
+        <div class="stop-note">Av. 9 de Julio y Corrientes. El ícono de Buenos Aires. Foto obligatoria. Desde acá se ve la avenida más ancha del mundo.</div>
+        <div class="stop-actions">
+          <a class="btn btn-map" href="https://maps.google.com/?cid=5138049883116542883" target="_blank">🗺 Google Maps</a>
+          <a class="btn btn-waze" href="https://waze.com/ul?ll=-34.6037389,-58.3815704&navigate=yes" target="_blank">Waze</a>
+          <button class="btn btn-done" onclick="markDone(3)">✓ Hecho</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="transport-badge">🚶 5 min caminando a Güerrín</div>
+
+  <!-- STOP 4 -->
+  <div class="stop-wrapper">
+    <div class="stop-line-col">
+      <div class="stop-dot" id="dot-4">4</div>
+      <div class="stop-connector" id="line-4"></div>
+    </div>
+    <div class="stop-card" id="card-4">
+      <div class="stop-card-inner">
+        <div class="stop-time">13:05 hs · ~40 min</div>
+        <div class="stop-name">🍕 Almuerzo — Güerrín</div>
+        <div class="price-tag">~$12–16 USD las 2</div>
+        <div class="warning-box">⚠️ Sistema por ticket: primero pagá en caja, después retirá la pizza en el mostrador de pizzas y las bebidas en otro mostrador. Pedí <strong>fugazzeta</strong> — es la especialidad.</div>
+        <div class="stop-note">Corrientes 1368. Abre desde las 11 hs. Rating 4.7 con +200k reseñas. Pizza porteña legendaria desde 1932.</div>
+        <div class="stop-actions">
+          <a class="btn btn-map" href="https://maps.google.com/?cid=13448541608268272525" target="_blank">🗺 Google Maps</a>
+          <a class="btn btn-waze" href="https://waze.com/ul?ll=-34.6041209,-58.385982&navigate=yes" target="_blank">Waze</a>
+          <button class="btn btn-done" onclick="markDone(4)">✓ Hecho</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="transport-badge">🚇 Subte Línea D → Pueyrredón · ~15 min · $2.20 USD</div>
+
+  <!-- STOP 5 — AIRBNB -->
+  <div class="stop-wrapper">
+    <div class="stop-line-col">
+      <div class="stop-dot" id="dot-5">5</div>
+      <div class="stop-connector" id="line-5"></div>
+    </div>
+    <div class="stop-card" id="card-5">
+      <div class="stop-card-inner">
+        <div class="stop-time">14:00 hs · ~1h 45min</div>
+        <div class="stop-name">🏠 Airbnb — Cambiarse</div>
+        <div class="warning-box">⚠️ Salir máximo a las 15:45 hs para llegar con margen al evento. Uber desde acá al evento ~20 min.</div>
+        <div class="stop-note">Av. Santa Fe casi Ecuador, Recoleta. Tienen tiempo de sobra — sin apuro.</div>
+        <div class="stop-actions">
+          <button class="btn btn-done" onclick="markDone(5)">✓ Hecho</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="transport-badge">🚗 Uber ~20 min · ~$5–7 USD</div>
+
+  <!-- EVENTO -->
+  <div class="stop-wrapper">
+    <div class="stop-line-col">
+      <div class="stop-dot event">★</div>
+    </div>
+    <div class="stop-card event-card">
+      <div class="stop-card-inner">
+        <div class="stop-time">17:00 – 21:00 hs</div>
+        <div class="event-badge">EVENTO PARETO</div>
+        <div class="stop-name">Torre Mitre · Piso 6</div>
+        <div class="stop-note">Florida 165, microcentro. Llegar ~16:45 para tener margen.</div>
+        <div class="stop-actions">
+          <a class="btn btn-map" href="https://maps.google.com/?cid=1503396401601217855" target="_blank">🗺 Google Maps</a>
+          <a class="btn btn-waze" href="https://waze.com/ul?ll=-34.6060581,-58.3749897&navigate=yes" target="_blank">Waze</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- NIGHTLIFE -->
+<div class="nightlife-section">
+  <div class="nightlife-header">🎶 Post-Pareto — A fiestear</div>
+  <div class="nightlife-sub">Los boliches abren a la 01:00 hs y se llenan recién a las 02:30. Cenan tranquilas primero.</div>
+
+  <div class="club-item">
+    <div class="club-info">
+      <div class="club-name">Crobar</div>
+      <div class="club-meta">Palermo · Electrónico · El más grande de BA</div>
+    </div>
+    <div class="club-price">$18–28</div>
+    <a class="club-map-btn" href="https://maps.google.com/maps/search/Crobar+Buenos+Aires" target="_blank">Ver 🗺</a>
+  </div>
+
+  <div class="club-item">
+    <div class="club-info">
+      <div class="club-name">Niceto Club</div>
+      <div class="club-meta">Palermo · Shows en vivo · Más alternativo</div>
+    </div>
+    <div class="club-price">$14–20</div>
+    <a class="club-map-btn" href="https://maps.google.com/maps/search/Niceto+Club+Buenos+Aires" target="_blank">Ver 🗺</a>
+  </div>
+
+  <div class="club-item">
+    <div class="club-info">
+      <div class="club-name">Kika</div>
+      <div class="club-meta">Palermo · Electrónica / Techno</div>
+    </div>
+    <div class="club-price">$12–18</div>
+    <a class="club-map-btn" href="https://maps.google.com/maps/search/Kika+club+Buenos+Aires" target="_blank">Ver 🗺</a>
+  </div>
+
+  <div class="club-item">
+    <div class="club-info">
+      <div class="club-name">El Cielo</div>
+      <div class="club-meta">Microcentro · Pop/Comercial · Cerca del evento</div>
+    </div>
+    <div class="club-price">$10–16</div>
+    <a class="club-map-btn" href="https://maps.google.com/maps/search/El+Cielo+club+Buenos+Aires" target="_blank">Ver 🗺</a>
+  </div>
+</div>
+
+<script>
+  const total = 5;
+  let done = new Set();
+
+  function markDone(n) {
+    if (done.has(n)) {
+      done.delete(n);
+    } else {
+      done.add(n);
+    }
+    updateUI();
+  }
+
+  function updateUI() {
+    for (let i = 1; i <= total; i++) {
+      const card = document.getElementById('card-' + i);
+      const dot = document.getElementById('dot-' + i);
+      const line = document.getElementById('line-' + i);
+      const btn = card?.querySelector('.btn-done');
+
+      if (done.has(i)) {
+        card?.classList.add('done');
+        dot?.classList.add('done');
+        line?.classList.add('done');
+        if (btn) { btn.textContent = '✓ Listo'; btn.classList.add('active'); }
+      } else {
+        card?.classList.remove('done');
+        dot?.classList.remove('done');
+        line?.classList.remove('done');
+        if (btn) { btn.textContent = '✓ Hecho'; btn.classList.remove('active'); }
+      }
+    }
+    const count = done.size;
+    const pct = (count / total) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent =
+      count === total
+        ? '🎉 ¡Todas las paradas completadas!'
+        : count + ' de ' + total + ' paradas completadas';
+  }
+</script>
+
+</body>
+</html>
